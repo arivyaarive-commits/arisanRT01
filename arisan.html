@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DATA ARISAN RT001/004 TA-2026/2027</title>
+  <style>
+    :root {
+      --primary: #1b4d3e;
+      --secondary: #2c7a5f;
+      --accent: #27ae60;
+      --gold: #f39c12;
+      --bg-gradient: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: #333;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    /* Header */
+    .header {
+      background: var(--primary);
+      color: white;
+      text-align: center;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    /* Total Saldo & Search Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .search-box input {
+      padding: 10px 15px;
+      border: 2px solid var(--secondary);
+      border-radius: 6px;
+      width: 250px;
+      outline: none;
+    }
+
+    .card-balance {
+      background: linear-gradient(45deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 12px 25px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    /* Main Grid Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 280px repeat(3, 1fr);
+      gap: 15px;
+      overflow-x: auto;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Section Styling */
+    .section-box {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .section-title {
+      background: var(--primary);
+      color: white;
+      text-align: center;
+      padding: 10px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      border: 1px solid #e0e0e0;
+      padding: 8px 6px;
+      text-align: left;
+    }
+
+    th {
+      background: #f4f4f4;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .number-col {
+      text-align: right;
+    }
+
+    /* Form Input */
+    .input-form {
+      padding: 15px;
+      background: #f9f9f9;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .form-group select, 
+    .form-group input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-save {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-save:hover {
+      background: #219150;
+    }
+
+    .editable-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: right;
+      font-size: 0.85rem;
+    }
+
+    .editable-input:focus {
+      background: #fff;
+      outline: 1px solid var(--secondary);
+    }
+
+    tfoot td {
+      font-weight: bold;
+      background: #eef5f2;
+    }
+
+    .action-btn {
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      border-radius: 3px;
+      border: none;
+      margin-right: 2px;
+    }
+    .btn-edit { background: #f39c12; color: white; }
+    .btn-delete { background: #e74c3c; color: white; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h2>Data Arisan RT001/004 TA-2026/2027</h2>
+  </div>
+
+  <!-- Top Bar: Search & Cash Balance -->
+  <div class="top-bar">
+    <div class="search-box">
+      <input type="text" id="searchInput" onkeyup="filterNama()" placeholder="Cari Nama Anggota...">
+    </div>
+    <div class="card-balance">
+      Total Keuangan Kas & Arisan: <span id="grandTotal">Rp 0</span>
+    </div>
+  </div>
+
+  <!-- Main Grid Layout -->
+  <div class="main-grid">
+    
+    <!-- 1. Input Form Section -->
+    <div class="section-box">
+      <div class="section-title">NAMA / INPUT DATA</div>
+      <div class="input-form">
+        <form id="arisanForm" onsubmit="event.preventDefault(); simpanData();">
+          <div class="form-group">
+            <label for="selectNama">Pilih Nama Anggota</label>
+            <select id="selectNama" required>
+              <option value="">-- Pilih Nama --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="inputJumlah">Nominal (Rp)</label>
+            <input type="number" id="inputJumlah" min="0" placeholder="Contoh: 50000" required>
+          </div>
+          <button type="submit" class="btn btn-save" id="btnSubmit">SAVE</button>
+        </form>
+      </div>
+      
+      <!-- List History Entry -->
+      <div style="padding: 10px; max-height: 250px; overflow-y: auto;">
+        <table id="historyTable">
+          <thead>
+            <tr>
+              <th>Riwayat Input</th>
+              <th>Nominal</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Dynamic Data -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2. Tabel Input (Otomatis Terkumpul) -->
+    <div class="section-box">
+      <div class="section-title">TABEL INPUT (OTOMATIS)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>NAMA</th>
+            <th>JUMLAH</th>
+          </tr>
+        </thead>
+        <tbody id="tabelInputBody">
+          <!-- Populated by JS -->
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>TOTAL</td>
+            <td id="totalTabelInput" class="number-col">Rp 0</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- 3. Total Arisan (Kosong / Isi Manual) -->
+    <div class="section-box">
+      <div class="section-title">TOTAL ARISAN</div>
+      <table>
+        <thead>
+          <tr>
+            <th>NAMA</th>
+            <th>JUMLAH</th>
+          </tr>
+        </thead>
+        <tbody id="tabelArisanBody">
+          <!-- Manual Input Rows -->
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>TOTAL</td>
+            <td id="totalArisan" class="number-col">Rp 0</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- 4. Uang Kas (Kosong / Isi Manual) -->
+    <div class="section-box">
+      <div class="section-title">UANG KAS</div>
+      <table>
+        <thead>
+          <tr>
+            <th>NAMA</th>
+            <th>JUMLAH</th>
+          </tr>
+        </thead>
+        <tbody id="tabelKasBody">
+          <!-- Manual Input Rows -->
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>TOTAL</td>
+            <td id="totalKas" class="number-col">Rp 0</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Daftar Nama Anggota Sesuai Gambar
+  const anggotaList = [
+    "ARIF.B", "ARIF.P", "BADRI", "BOWO", "ENDA", "ESA", "HADI.R", 
+    "HADI.T", "IPIT", "KAMAL", "MISDUN", "OVAN", "PAIMUN", "PARSAN", 
+    "PARSIDI", "PARYONO", "PUGUT", "RASDI", "RIDIN", "SAMSI", 
+    "SANUR", "TEGUH", "TUGIMAN", "TURMAN", "WAWAN", "YUNAN"
+  ];
+
+  // Data Store
+  let inputTotals = {};
+  let manualArisan = {};
+  let manualKas = {};
+  let historyLogs = [];
+  let editingIndex = -1;
+
+  // Inisialisasi Aplikasi
+  function initApp() {
+    const select = document.getElementById('selectNama');
+    anggotaList.forEach(nama => {
+      inputTotals[nama] = 0;
+      manualArisan[nama] = 0;
+      manualKas[nama] = 0;
+
+      // Fill Select Option
+      let option = document.createElement('option');
+      option.value = nama;
+      option.textContent = nama;
+      select.appendChild(option);
+    });
+
+    renderTabelInput();
+    renderTabelManual('tabelArisanBody', manualArisan, 'updateArisanVal');
+    renderTabelManual('tabelKasBody', manualKas, 'updateKasVal');
+  }
+
+  // Format Angka ke Rupiah
+  function formatRupiah(angka) {
+    return "Rp " + new Intl.NumberFormat('id-ID').format(angka || 0);
+  }
+
+  // Render Tabel Input (Hasil Penjumlahan Otomatis dari Form Input Data)
+  function renderTabelInput() {
+    const tbody = document.getElementById('tabelInputBody');
+    tbody.innerHTML = '';
+    let total = 0;
+
+    anggotaList.forEach(nama => {
+      const val = inputTotals[nama];
+      total += val;
+      tbody.innerHTML += `
+        <tr class="row-anggota" data-nama="${nama}">
+          <td>${nama}</td>
+          <td class="number-col">${formatRupiah(val)}</td>
+        </tr>
+      `;
+    });
+
+    document.getElementById('totalTabelInput').innerText = formatRupiah(total);
+    calculateGrandTotal();
+  }
+
+  // Render Tabel Manual (Arisan & Kas)
+  function renderTabelManual(targetId, dataObj, callbackName) {
+    const tbody = document.getElementById(targetId);
+    tbody.innerHTML = '';
+
+    anggotaList.forEach(nama => {
+      tbody.innerHTML += `
+        <tr class="row-anggota" data-nama="${nama}">
+          <td>${nama}</td>
+          <td>
+            <input type="number" 
+                   class="editable-input" 
+                   placeholder="0" 
+                   value="${dataObj[nama] || ''}" 
+                   onchange="${callbackName}('${nama}', this.value)">
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  // Simpan/Edit Data Input
+  function simpanData() {
+    const nama = document.getElementById('selectNama').value;
+    const jumlah = parseFloat(document.getElementById('inputJumlah').value) || 0;
+
+    if (!nama || jumlah <= 0) return;
+
+    if (editingIndex === -1) {
+      // Tambah Data Baru
+      historyLogs.push({ nama, jumlah });
+    } else {
+      // Update Data Edit
+      historyLogs[editingIndex] = { nama, jumlah };
+      editingIndex = -1;
+      document.getElementById('btnSubmit').innerText = "SAVE";
+    }
+
+    recalculateInputs();
+    renderHistory();
+    document.getElementById('arisanForm').reset();
+  }
+
+  // Hitung ulang total input berdasarkan riwayat
+  function recalculateInputs() {
+    anggotaList.forEach(nama => inputTotals[nama] = 0);
+    historyLogs.forEach(log => {
+      if (inputTotals[log.nama] !== undefined) {
+        inputTotals[log.nama] += log.jumlah;
+      }
+    });
+    renderTabelInput();
+  }
+
+  // Render Riwayat Transaksi
+  function renderHistory() {
+    const tbody = document.querySelector('#historyTable tbody');
+    tbody.innerHTML = '';
+    historyLogs.forEach((item, index) => {
+      tbody.innerHTML += `
+        <tr>
+          <td>${item.nama}</td>
+          <td class="number-col">${formatRupiah(item.jumlah)}</td>
+          <td style="text-align:center;">
+            <button class="action-btn btn-edit" onclick="editHistory(${index})">edit</button>
+            <button class="action-btn btn-delete" onclick="deleteHistory(${index})">hapus</button>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  // Edit Riwayat
+  function editHistory(index) {
+    document.getElementById('selectNama').value = historyLogs[index].nama;
+    document.getElementById('inputJumlah').value = historyLogs[index].jumlah;
+    document.getElementById('btnSubmit').innerText = "UPDATE";
+    editingIndex = index;
+  }
+
+  // Hapus Riwayat
+  function deleteHistory(index) {
+    historyLogs.splice(index, 1);
+    recalculateInputs();
+    renderHistory();
+  }
+
+  // Handlers untuk input manual Arisan dan Kas
+  function updateArisanVal(nama, val) {
+    manualArisan[nama] = parseFloat(val) || 0;
+    calculateTotalsManual('manualArisan', 'totalArisan');
+  }
+
+  function updateKasVal(nama, val) {
+    manualKas[nama] = parseFloat(val) || 0;
+    calculateTotalsManual('manualKas', 'totalKas');
+  }
+
+  function calculateTotalsManual(dataObjName, elementId) {
+    const dataObj = dataObjName === 'manualArisan' ? manualArisan : manualKas;
+    let total = 0;
+    for (let key in dataObj) {
+      total += dataObj[key];
+    }
+    document.getElementById(elementId).innerText = formatRupiah(total);
+    calculateGrandTotal();
+  }
+
+  // Hitung Total Seluruh Saldo
+  function calculateGrandTotal() {
+    let sumInput = Object.values(inputTotals).reduce((a, b) => a + b, 0);
+    let sumArisan = Object.values(manualArisan).reduce((a, b) => a + b, 0);
+    let sumKas = Object.values(manualKas).reduce((a, b) => a + b, 0);
+
+    let grandTotal = sumInput + sumArisan + sumKas;
+    document.getElementById('grandTotal').innerText = formatRupiah(grandTotal);
+  }
+
+  // Fitur Pencarian Nama
+  function filterNama() {
+    const filter = document.getElementById('searchInput').value.toUpperCase();
+    const rows = document.querySelectorAll('.row-anggota');
+
+    rows.forEach(row => {
+      const nama = row.getAttribute('data-nama');
+      if (nama && nama.toUpperCase().indexOf(filter) > -1) {
+        row.style.display = "";
+      } else {
+        row.style.display = "none";
+      }
+    });
+  }
+
+  // Jalankan Aplikasi
+  window.onload = initApp;
+</script>
+
+</body>
+</html>
